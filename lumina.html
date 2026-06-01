@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina Eventos — Celebre momentos inesquecíveis</title>
+  <meta name="description" content="Lumina Eventos — site para casamentos, aniversários, festas e eventos corporativos. Contagem regressiva, programação, confirmação de presença e localização.">
+  <meta name="theme-color" content="#0c0a09">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:#0c0a09; --bg-soft:#16120f;
+      --surface:rgba(212,175,110,0.05); --glass:rgba(28,22,16,0.6);
+      --border:rgba(212,175,110,0.2); --border-strong:rgba(212,175,110,0.45);
+      --ouro:#d4af6e; --ouro-claro:#e8cd9a; --ouro-escuro:#a9803f;
+      --texto:#f5ede0; --texto-suave:#c4b49a; --texto-fraco:#8a7a64; --branco:#fffaf2;
+      --titulo:'Cormorant Garamond',serif; --corpo:'Inter',sans-serif;
+      --glow:0 0 40px rgba(212,175,110,0.25); --glow-forte:0 0 60px rgba(232,205,154,0.4);
+      --radius:16px;
+    }
+    *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:var(--corpo); background:var(--bg); color:var(--texto); line-height:1.7; overflow-x:hidden; }
+    img { max-width:100%; display:block; }
+    a { text-decoration:none; color:inherit; }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; }
+    h1,h2,h3 { font-family:var(--titulo); line-height:1.1; font-weight:600; }
+    ::selection { background:var(--ouro); color:#0c0a09; }
+    ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:linear-gradient(var(--ouro),var(--ouro-escuro)); border-radius:10px; }
+
+    .bg-deco { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+    .bg-deco .glow { position:absolute; border-radius:50%; filter:blur(120px); opacity:0.3; }
+    .bg-deco .g1 { width:480px; height:480px; background:#d4af6e; top:-140px; left:-80px; }
+    .bg-deco .g2 { width:420px; height:420px; background:#a9803f; bottom:-120px; right:-100px; }
+    /* Partículas douradas flutuantes */
+    .sparkle { position:absolute; width:4px; height:4px; background:var(--ouro-claro); border-radius:50%; opacity:0; animation:sparkle 6s ease-in-out infinite; box-shadow:0 0 8px var(--ouro); }
+    @keyframes sparkle { 0%,100%{opacity:0; transform:translateY(0) scale(0.5);} 50%{opacity:0.9; transform:translateY(-30px) scale(1);} }
+
+    .container { width:100%; max-width:1160px; margin:0 auto; padding:0 22px; position:relative; z-index:2; }
+    section { padding:90px 0; position:relative; z-index:2; scroll-margin-top:80px; }
+    .secao-head { text-align:center; margin-bottom:56px; }
+    .secao-tag { display:inline-block; font-family:var(--corpo); font-size:.72rem; letter-spacing:5px; text-transform:uppercase; color:var(--ouro); margin-bottom:14px; }
+    .secao-titulo { font-size:clamp(2.4rem,6vw,3.8rem); letter-spacing:0.5px; color:var(--branco); font-style:italic; }
+    .secao-titulo .destaque { color:var(--ouro); }
+    .secao-divisor { width:60px; height:1px; background:linear-gradient(90deg,transparent,var(--ouro),transparent); margin:18px auto 0; position:relative; }
+    .secao-divisor::after { content:'✦'; position:absolute; top:-10px; left:50%; transform:translateX(-50%); color:var(--ouro); font-size:.8rem; }
+    .secao-sub { color:var(--texto-suave); max-width:600px; margin:20px auto 0; font-size:1.02rem; }
+
+    .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 34px; border-radius:6px; font-family:var(--corpo); font-weight:600; font-size:.88rem; letter-spacing:1.5px; text-transform:uppercase; transition:all .3s cubic-bezier(.2,.8,.2,1); }
+    .btn--p { background:linear-gradient(120deg,var(--ouro-escuro),var(--ouro)); color:#0c0a09; box-shadow:0 8px 30px rgba(212,175,110,0.3); }
+    .btn--p:hover { transform:translateY(-3px); box-shadow:0 12px 44px rgba(212,175,110,0.5); }
+    .btn--s { background:transparent; color:var(--texto); border:1px solid var(--border-strong); }
+    .btn--s:hover { border-color:var(--ouro); background:var(--surface); transform:translateY(-3px); }
+    .btn svg { width:16px; height:16px; }
+
+    .reveal { opacity:0; transform:translateY(40px); transition:opacity .9s ease,transform .9s ease; }
+    .reveal.is-visible { opacity:1; transform:translateY(0); }
+    .reveal.d1 { transition-delay:.12s; } .reveal.d2 { transition-delay:.24s; } .reveal.d3 { transition-delay:.36s; }
+
+    /* HEADER */
+    header { position:fixed; top:0; left:0; right:0; z-index:200; transition:all .4s ease; padding:20px 0; }
+    header.scrolled { background:rgba(12,10,9,0.85); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:12px 0; }
+    .nav { display:flex; align-items:center; justify-content:space-between; }
+    .logo { font-family:var(--titulo); font-size:1.7rem; font-style:italic; color:var(--branco); display:flex; align-items:center; gap:10px; }
+    .logo b { color:var(--ouro); font-weight:600; }
+    .nav-links { display:none; gap:32px; align-items:center; }
+    .nav-links a { font-size:.82rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--texto-suave); transition:color .25s; }
+    .nav-links a:hover { color:var(--ouro); }
+    .menu-btn { display:flex; flex-direction:column; gap:5px; padding:8px; }
+    .menu-btn span { width:26px; height:1.5px; background:var(--texto); transition:all .3s; }
+    .menu-btn.open span:nth-child(1) { transform:translateY(6.5px) rotate(45deg); }
+    .menu-btn.open span:nth-child(2) { opacity:0; }
+    .menu-btn.open span:nth-child(3) { transform:translateY(-6.5px) rotate(-45deg); }
+    .mobile-menu { position:fixed; inset:0; background:rgba(12,10,9,0.98); backdrop-filter:blur(20px); z-index:195; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; opacity:0; visibility:hidden; transition:all .4s ease; }
+    .mobile-menu.open { opacity:1; visibility:visible; }
+    .mobile-menu a { font-family:var(--titulo); font-size:1.8rem; font-style:italic; color:var(--texto); }
+    .mobile-menu a:hover { color:var(--ouro); }
+
+    /* HERO */
+    .hero { min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding-top:100px; padding-bottom:60px; }
+    .hero-mono { font-family:var(--titulo); font-size:.9rem; letter-spacing:6px; text-transform:uppercase; color:var(--ouro); margin-bottom:24px; }
+    .hero h1 { font-size:clamp(3rem,11vw,7rem); color:var(--branco); font-style:italic; margin-bottom:8px; line-height:1; }
+    .hero .amp { color:var(--ouro); font-size:0.7em; }
+    .hero .data-evento { font-family:var(--titulo); font-size:clamp(1.2rem,3vw,1.8rem); color:var(--texto-suave); font-style:italic; margin-bottom:40px; }
+    .hero .data-evento::before, .hero .data-evento::after { content:'—'; color:var(--ouro); margin:0 12px; }
+
+    /* COUNTDOWN */
+    .countdown { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:44px; }
+    .cd-box { background:var(--glass); border:1px solid var(--border); border-radius:var(--radius); padding:20px 16px; min-width:88px; backdrop-filter:blur(10px); box-shadow:var(--glow); }
+    .cd-box .num { font-family:var(--titulo); font-size:clamp(2rem,5vw,3rem); font-weight:600; color:var(--ouro); line-height:1; }
+    .cd-box .lbl { font-size:.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--texto-fraco); margin-top:8px; }
+    .hero-btns { display:flex; flex-wrap:wrap; gap:16px; justify-content:center; }
+
+    /* SOBRE */
+    .sobre { background:var(--bg-soft); }
+    .sobre-grid { display:grid; grid-template-columns:1fr; gap:40px; align-items:center; }
+    .sobre-card { text-align:center; padding:30px; }
+    .sobre-card .ico { width:64px; height:64px; border-radius:50%; border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; color:var(--ouro); }
+    .sobre-card .ico svg { width:28px; height:28px; }
+    .sobre-card h3 { font-size:1.5rem; color:var(--branco); margin-bottom:10px; font-style:italic; }
+    .sobre-card p { color:var(--texto-suave); font-size:.96rem; }
+
+    /* PROGRAMAÇÃO */
+    .timeline { max-width:720px; margin:0 auto; position:relative; }
+    .timeline::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:linear-gradient(var(--ouro),transparent); transform:translateX(-50%); }
+    .tl-item { position:relative; width:50%; padding:0 36px 44px; }
+    .tl-item:nth-child(odd) { left:0; text-align:right; }
+    .tl-item:nth-child(even) { left:50%; text-align:left; }
+    .tl-item::after { content:''; position:absolute; top:4px; width:14px; height:14px; border-radius:50%; background:var(--ouro); box-shadow:0 0 12px var(--ouro); }
+    .tl-item:nth-child(odd)::after { right:-7px; }
+    .tl-item:nth-child(even)::after { left:-7px; }
+    .tl-item .hora { font-family:var(--titulo); font-size:1.4rem; color:var(--ouro); font-style:italic; }
+    .tl-item h4 { font-size:1.1rem; color:var(--branco); margin:4px 0 6px; }
+    .tl-item p { color:var(--texto-suave); font-size:.9rem; }
+
+    /* GALERIA */
+    .galeria { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .foto { aspect-ratio:1; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); background:linear-gradient(135deg,#1c1610,#0c0a09); position:relative; display:flex; align-items:center; justify-content:center; transition:all .4s; }
+    .foto:hover { border-color:var(--ouro); box-shadow:var(--glow); transform:translateY(-4px); }
+    .foto .placeholder { text-align:center; color:var(--texto-fraco); }
+    .foto .placeholder svg { width:36px; height:36px; margin:0 auto 8px; opacity:0.5; }
+    .foto .placeholder span { font-size:.75rem; letter-spacing:1px; }
+    .foto.destaque { grid-column:span 2; aspect-ratio:2/1; }
+
+    /* RSVP */
+    .rsvp { background:var(--bg-soft); }
+    .rsvp-card { max-width:600px; margin:0 auto; background:var(--glass); border:1px solid var(--border-strong); border-radius:var(--radius); padding:44px 36px; backdrop-filter:blur(14px); box-shadow:var(--glow); }
+    .form-grupo { margin-bottom:20px; }
+    .form-grupo label { display:block; font-size:.78rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--texto-suave); margin-bottom:8px; }
+    .form-grupo input, .form-grupo select, .form-grupo textarea { width:100%; padding:14px 16px; border-radius:8px; background:rgba(12,10,9,0.6); border:1px solid var(--border); color:var(--texto); font-family:var(--corpo); font-size:1rem; transition:all .3s; }
+    .form-grupo input:focus, .form-grupo select:focus, .form-grupo textarea:focus { outline:none; border-color:var(--ouro); box-shadow:0 0 0 3px rgba(212,175,110,0.12); }
+    .form-grupo select option { background:#16120f; }
+    .form-row { display:grid; grid-template-columns:1fr; gap:0; }
+    .rsvp .btn--p { width:100%; justify-content:center; }
+    .rsvp-feedback { display:none; margin-top:16px; padding:14px; border-radius:8px; background:rgba(212,175,110,0.12); border:1px solid var(--border-strong); color:var(--ouro-claro); text-align:center; font-size:.92rem; }
+
+    /* LOCAL */
+    .local-grid { display:grid; grid-template-columns:1fr; gap:36px; align-items:center; }
+    .local-info h3 { font-size:2rem; color:var(--branco); font-style:italic; margin-bottom:16px; }
+    .local-info p { color:var(--texto-suave); margin-bottom:14px; }
+    .local-list { display:flex; flex-direction:column; gap:14px; margin-top:24px; }
+    .local-item { display:flex; align-items:center; gap:14px; }
+    .local-item .li-ico { width:44px; height:44px; border-radius:50%; border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; color:var(--ouro); flex-shrink:0; }
+    .local-item .li-ico svg { width:18px; height:18px; }
+    .local-item .li-val { font-size:.98rem; }
+    .local-item .li-lbl { font-size:.72rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--texto-fraco); }
+    .local-mapa { aspect-ratio:4/3; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border-strong); position:relative; background:#16120f; background-image:linear-gradient(rgba(212,175,110,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,110,0.06) 1px,transparent 1px); background-size:36px 36px; }
+    .local-mapa::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(12,10,9,0.6)); }
+    .local-pin { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; z-index:2; }
+    .local-pin .marker { width:46px; height:46px; border-radius:50%; background:var(--ouro); display:flex; align-items:center; justify-content:center; margin:0 auto 10px; box-shadow:0 0 0 8px rgba(212,175,110,0.18),var(--glow); animation:pulseM 2s infinite; }
+    @keyframes pulseM { 0%,100%{box-shadow:0 0 0 8px rgba(212,175,110,0.18),var(--glow);} 50%{box-shadow:0 0 0 16px rgba(212,175,110,0.08),var(--glow);} }
+    .local-pin .marker svg { width:22px; height:22px; color:#0c0a09; }
+    .local-pin .end { background:rgba(12,10,9,0.85); padding:7px 14px; border-radius:6px; border:1px solid var(--border-strong); font-family:var(--titulo); font-style:italic; font-size:.9rem; color:var(--branco); }
+
+    /* FOOTER */
+    footer { padding:60px 0 36px; border-top:1px solid var(--border); text-align:center; }
+    .footer-logo { font-family:var(--titulo); font-size:2rem; font-style:italic; color:var(--branco); margin-bottom:10px; }
+    .footer-logo b { color:var(--ouro); }
+    .footer-frase { color:var(--texto-suave); font-style:italic; font-family:var(--titulo); font-size:1.2rem; margin-bottom:24px; }
+    .footer-copy { font-size:.82rem; color:var(--texto-fraco); }
+    .footer-copy a { color:var(--ouro); }
+
+    @media (min-width:640px) {
+      .sobre-grid { grid-template-columns:repeat(3,1fr); }
+      .galeria { grid-template-columns:repeat(3,1fr); }
+      .form-row { grid-template-columns:1fr 1fr; gap:16px; }
+    }
+    @media (min-width:1024px) {
+      section { padding:120px 0; }
+      .nav-links { display:flex; }
+      .menu-btn { display:none; }
+      .local-grid { grid-template-columns:1fr 1fr; gap:50px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+
+  <div class="bg-deco">
+    <div class="glow g1"></div><div class="glow g2"></div>
+  </div>
+
+  <header id="header">
+    <div class="container nav">
+      <a href="#hero" class="logo">Lumina<b>.</b></a>
+      <nav class="nav-links">
+        <a href="#sobre">O Evento</a>
+        <a href="#programacao">Programação</a>
+        <a href="#galeria">Galeria</a>
+        <a href="#local">Local</a>
+        <a href="#rsvp">Confirmar Presença</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#sobre">O Evento</a>
+    <a href="#programacao">Programação</a>
+    <a href="#galeria">Galeria</a>
+    <a href="#local">Local</a>
+    <a href="#rsvp">Confirmar Presença</a>
+  </div>
+
+  <section class="hero" id="hero">
+    <div class="container">
+      <div class="hero-mono">Você está convidado</div>
+      <h1>Ana <span class="amp">&amp;</span> Lucas</h1>
+      <div class="data-evento">15 de Novembro de 2026</div>
+      <div class="countdown" id="countdown">
+        <div class="cd-box"><div class="num" id="cd-dias">--</div><div class="lbl">Dias</div></div>
+        <div class="cd-box"><div class="num" id="cd-horas">--</div><div class="lbl">Horas</div></div>
+        <div class="cd-box"><div class="num" id="cd-min">--</div><div class="lbl">Minutos</div></div>
+        <div class="cd-box"><div class="num" id="cd-seg">--</div><div class="lbl">Segundos</div></div>
+      </div>
+      <div class="hero-btns">
+        <a href="#rsvp" class="btn btn--p">Confirmar presença</a>
+        <a href="#programacao" class="btn btn--s">Ver programação</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="sobre" class="sobre">
+    <div class="container">
+      <div class="secao-head reveal">
+        <div class="secao-tag">Sobre a celebração</div>
+        <h2 class="secao-titulo">Um dia <span class="destaque">especial</span></h2>
+        <div class="secao-divisor"></div>
+        <p class="secao-sub">Será uma honra celebrar este momento ao lado de quem amamos. Preparamos tudo com muito carinho para você.</p>
+      </div>
+      <div class="sobre-grid">
+        <div class="sobre-card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <h3>Quando</h3>
+          <p>15 de Novembro de 2026<br>A partir das 18h00</p>
+        </div>
+        <div class="sobre-card reveal d1">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <h3>Onde</h3>
+          <p>Espaço Lumina<br>Macaé · Rio de Janeiro</p>
+        </div>
+        <div class="sobre-card reveal d2">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-4.5-9.5-9C0 8 2 4 6 4c2 0 3.5 1.5 4 2.5C10.5 5.5 12 4 14 4c4 0 6 4 3.5 8C19 16.5 12 21 12 21z"/></svg></div>
+          <h3>Dress Code</h3>
+          <p>Traje social completo<br>Cores claras bem-vindas</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="programacao">
+    <div class="container">
+      <div class="secao-head reveal">
+        <div class="secao-tag">O que esperar</div>
+        <h2 class="secao-titulo">Programação da <span class="destaque">festa</span></h2>
+        <div class="secao-divisor"></div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="hora">18:00</div>
+          <h4>Recepção</h4>
+          <p>Chegada dos convidados e welcome drink</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="hora">19:00</div>
+          <h4>Cerimônia</h4>
+          <p>O momento principal da celebração</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="hora">20:30</div>
+          <h4>Jantar</h4>
+          <p>Buffet completo e brinde especial</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="hora">22:00</div>
+          <h4>Festa</h4>
+          <p>Pista de dança aberta até o amanhecer</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="galeria">
+    <div class="container">
+      <div class="secao-head reveal">
+        <div class="secao-tag">Memórias</div>
+        <h2 class="secao-titulo">Nossa <span class="destaque">galeria</span></h2>
+        <div class="secao-divisor"></div>
+        <p class="secao-sub">Momentos que guardamos com carinho — e os que ainda vamos criar com você.</p>
+      </div>
+      <div class="galeria">
+        <div class="foto destaque reveal"><div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>FOTO EM DESTAQUE</span></div></div>
+        <div class="foto reveal d1"><div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>FOTO</span></div></div>
+        <div class="foto reveal d2"><div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>FOTO</span></div></div>
+        <div class="foto reveal"><div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>FOTO</span></div></div>
+        <div class="foto reveal d1"><div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>FOTO</span></div></div>
+        <div class="foto reveal d2"><div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>FOTO</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rsvp" class="rsvp">
+    <div class="container">
+      <div class="secao-head reveal">
+        <div class="secao-tag">Sua presença</div>
+        <h2 class="secao-titulo">Confirme sua <span class="destaque">presença</span></h2>
+        <div class="secao-divisor"></div>
+        <p class="secao-sub">Pedimos a gentileza de confirmar até 1º de Novembro. Será uma alegria ter você conosco!</p>
+      </div>
+      <div class="rsvp-card reveal">
+        <div class="form-grupo">
+          <label for="nome">Nome completo</label>
+          <input type="text" id="nome" placeholder="Seu nome">
+        </div>
+        <div class="form-row">
+          <div class="form-grupo">
+            <label for="presenca">Você vai?</label>
+            <select id="presenca">
+              <option value="Sim, estarei lá!">Sim, estarei lá! 🎉</option>
+              <option value="Infelizmente não poderei ir">Infelizmente não poderei</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label for="acompanhantes">Acompanhantes</label>
+            <select id="acompanhantes">
+              <option value="0">Apenas eu</option>
+              <option value="1">+1 acompanhante</option>
+              <option value="2">+2 acompanhantes</option>
+              <option value="3">+3 acompanhantes</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grupo">
+          <label for="recado">Recado para os anfitriões (opcional)</label>
+          <textarea id="recado" rows="3" placeholder="Deixe uma mensagem carinhosa..."></textarea>
+        </div>
+        <button class="btn btn--p" onclick="enviarRSVP()">
+          Confirmar presença
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24z"/></svg>
+        </button>
+        <p class="rsvp-feedback" id="rsvpFeedback">💛 Abrindo o WhatsApp para enviar sua confirmação...</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="local">
+    <div class="container">
+      <div class="secao-head reveal">
+        <div class="secao-tag">Como chegar</div>
+        <h2 class="secao-titulo">O <span class="destaque">local</span></h2>
+        <div class="secao-divisor"></div>
+      </div>
+      <div class="local-grid">
+        <div class="local-info reveal">
+          <h3>Espaço Lumina</h3>
+          <p>Um espaço elegante e acolhedor, preparado para tornar cada momento inesquecível. Estacionamento no local e fácil acesso.</p>
+          <div class="local-list">
+            <div class="local-item">
+              <span class="li-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              <div><div class="li-lbl">Endereço</div><div class="li-val">Macaé · Rio de Janeiro, Brasil</div></div>
+            </div>
+            <div class="local-item">
+              <span class="li-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+              <div><div class="li-lbl">Horário</div><div class="li-val">A partir das 18h00</div></div>
+            </div>
+          </div>
+          <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn btn--s" style="margin-top:28px;">Abrir no mapa</a>
+        </div>
+        <div class="local-mapa reveal d1">
+          <div class="local-pin">
+            <div class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div class="end">Espaço Lumina</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-logo">Lumina<b>.</b></div>
+      <div class="footer-frase">"Os melhores momentos merecem ser celebrados."</div>
+      <div class="footer-copy">© <span id="ano"></span> Lumina Eventos. Site por <a href="#" target="_blank">Guimarães</a>.</div>
+    </div>
+  </footer>
+
+  <script>
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
+
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      menuBtn.classList.toggle('open'); mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      menuBtn.classList.remove('open'); mobileMenu.classList.remove('open'); document.body.style.overflow='';
+    }));
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    document.getElementById('ano').textContent = new Date().getFullYear();
+
+    /* COUNTDOWN — data do evento (troque aqui) */
+    const dataEvento = new Date('2026-11-15T18:00:00').getTime();
+    function tick() {
+      const agora = Date.now();
+      let dif = dataEvento - agora;
+      if (dif < 0) dif = 0;
+      const d = Math.floor(dif / 86400000);
+      const h = Math.floor((dif % 86400000) / 3600000);
+      const m = Math.floor((dif % 3600000) / 60000);
+      const s = Math.floor((dif % 60000) / 1000);
+      document.getElementById('cd-dias').textContent = String(d).padStart(2,'0');
+      document.getElementById('cd-horas').textContent = String(h).padStart(2,'0');
+      document.getElementById('cd-min').textContent = String(m).padStart(2,'0');
+      document.getElementById('cd-seg').textContent = String(s).padStart(2,'0');
+    }
+    tick(); setInterval(tick, 1000);
+
+    /* SPARKLES decorativos */
+    const deco = document.querySelector('.bg-deco');
+    for (let i = 0; i < 18; i++) {
+      const sp = document.createElement('div');
+      sp.className = 'sparkle';
+      sp.style.left = Math.random()*100 + '%';
+      sp.style.top = Math.random()*100 + '%';
+      sp.style.animationDelay = Math.random()*6 + 's';
+      deco.appendChild(sp);
+    }
+
+    /* RSVP -> WhatsApp */
+    function enviarRSVP() {
+      const nome = document.getElementById('nome').value || 'Convidado';
+      const presenca = document.getElementById('presenca').value;
+      const acomp = document.getElementById('acompanhantes').value;
+      const recado = document.getElementById('recado').value || '-';
+      const texto = `*Confirmação de presença - Lumina Eventos*%0A%0A*Nome:* ${nome}%0A*Presença:* ${presenca}%0A*Acompanhantes:* ${acomp}%0A*Recado:* ${recado}`;
+      document.getElementById('rsvpFeedback').style.display = 'block';
+      setTimeout(() => {
+        window.open(`https://wa.me/5521994380272?text=${texto}`, '_blank');
+        setTimeout(() => document.getElementById('rsvpFeedback').style.display = 'none', 3000);
+      }, 600);
+    }
+  </script>
+</body>
+</html>
